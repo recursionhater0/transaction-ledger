@@ -1,10 +1,13 @@
 from uuid import UUID
 
+from sqlalchemy import select
+from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db.models import Account
 from app.db.models import Event
 from app.db.models import EventType
+from app.db.models import Transfer
 
 
 class AccountRepo:
@@ -41,3 +44,28 @@ class EventRepo:
                 transfer_id=transfer_id,
             )
         )
+
+
+class TransferRepo:
+    def __init__(self, session: AsyncSession) -> None:
+        self._session = session
+
+    async def add_if_absent(
+        self, transfer_id: UUID, from_account_id: UUID, to_account_id: UUID, amount: int
+    ) -> Transfer | None:
+        statement = (
+            insert(Transfer)
+            .values(
+                id=transfer_id,
+                from_account_id=from_account_id,
+                to_account_id=to_account_id,
+                amount=amount,
+            )
+            .on_conflict_do_nothing(index_elements=[Transfer.id])
+            .returning(Transfer)
+        )
+        return (await self._session.scalars(statement)).one_or_none()
+
+    async def get_stored(self, transfer_id: UUID) -> Transfer:
+        statement = select(Transfer).where(Transfer.id == transfer_id)
+        return (await self._session.scalars(statement)).one()
