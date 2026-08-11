@@ -1,0 +1,13 @@
+.git
+.venv
+.env
+.mypy_cache
+.pytest_cache
+.ruff_cache
+__pycache__
+*.pyc
+*.pdf
+tests
+docker-compose.yml
+Makefile
+*.md
