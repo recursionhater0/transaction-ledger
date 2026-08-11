@@ -16,7 +16,7 @@ services:
     build:
       context: .
       args:
-        APP_VERSION: ${APP_VERSION:-0.0.0-dev}
+        - APP_VERSION
     env_file: .env
     environment:
       POSTGRES_HOST: db
