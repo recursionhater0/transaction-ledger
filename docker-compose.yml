@@ -12,6 +12,17 @@ services:
       timeout: 3s
       retries: 15
 
+  migrations:
+    build: .
+    command: ["alembic", "upgrade", "head"]
+    env_file: .env
+    environment:
+      POSTGRES_HOST: db
+    restart: "no"
+    depends_on:
+      db:
+        condition: service_healthy
+
   api:
     build: .
     env_file: .env
@@ -20,8 +31,8 @@ services:
     ports:
       - "${PORT:-8000}:${PORT:-8000}"
     depends_on:
-      db:
-        condition: service_healthy
+      migrations:
+        condition: service_completed_successfully
 
 volumes:
   db-data:
