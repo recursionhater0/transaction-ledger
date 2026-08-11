@@ -1,13 +1,16 @@
+from typing import Annotated
 from typing import Literal
 
 from fastapi import APIRouter
-from fastapi import Request
+from fastapi import Depends
 from fastapi import status
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel
 from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncEngine
+
+from app.api.dependencies import get_engine
 
 router = APIRouter(tags=["health"])
 
@@ -27,8 +30,9 @@ class UnavailableResponse(BaseModel):
     response_model=HealthyResponse,
     responses={status.HTTP_503_SERVICE_UNAVAILABLE: {"model": UnavailableResponse}},
 )
-async def health(request: Request) -> HealthyResponse | JSONResponse:
-    engine: AsyncEngine = request.app.state.engine
+async def health(
+    engine: Annotated[AsyncEngine, Depends(get_engine)],
+) -> HealthyResponse | JSONResponse:
     try:
         async with engine.connect() as connection:
             await connection.execute(text("SELECT 1"))
