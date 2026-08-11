@@ -12,8 +12,6 @@ RUN uv sync --frozen --no-dev
 
 FROM python:3.13-slim-bookworm
 
-ARG APP_VERSION=0.0.0-dev
-
 RUN useradd --create-home --uid 10001 app
 
 WORKDIR /app
@@ -22,8 +20,7 @@ COPY --chown=app:app app ./app
 
 ENV PATH="/app/.venv/bin:${PATH}" \
     PYTHONUNBUFFERED=1 \
-    PYTHONDONTWRITEBYTECODE=1 \
-    APP_VERSION=${APP_VERSION}
+    PYTHONDONTWRITEBYTECODE=1
 
 USER app
 EXPOSE 8000

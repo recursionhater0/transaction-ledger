@@ -13,10 +13,7 @@ services:
       retries: 15
 
   api:
-    build:
-      context: .
-      args:
-        - APP_VERSION
+    build: .
     env_file: .env
     environment:
       POSTGRES_HOST: db
