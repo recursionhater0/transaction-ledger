@@ -2,7 +2,7 @@
 name = "transaction-ledger"
 version = "0.1.0"
 description = "Transaction Ledger API: event journal plus balance projection"
-requires-python = ">=3.13"
+requires-python = ">=3.14"
 dependencies = [
     "fastapi>=0.116",
     "uvicorn[standard]>=0.35",
@@ -26,7 +26,7 @@ dev = [
 package = false
 
 [tool.ruff]
-target-version = "py313"
+target-version = "py314"
 line-length = 100
 
 [tool.ruff.lint]
@@ -36,6 +36,6 @@ select = ["E", "W", "F", "I", "N", "UP", "B", "C4", "SIM", "RUF"]
 force-single-line = true
 
 [tool.mypy]
-python_version = "3.13"
+python_version = "3.14"
 strict = true
 plugins = ["pydantic.mypy"]
