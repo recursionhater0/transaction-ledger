@@ -1,4 +1,5 @@
 from datetime import datetime
+from enum import StrEnum
 from uuid import UUID
 
 from sqlalchemy import BigInteger
@@ -14,8 +15,6 @@ from sqlalchemy.orm import DeclarativeBase
 from sqlalchemy.orm import Mapped
 from sqlalchemy.orm import mapped_column
 
-from app.domain.events import EventType
-
 NAMING_CONVENTION = {
     "pk": "pk_%(table_name)s",
     "fk": "fk_%(table_name)s_%(column_0_N_name)s_%(referred_table_name)s",
@@ -23,6 +22,12 @@ NAMING_CONVENTION = {
     "uq": "uq_%(table_name)s_%(column_0_N_name)s",
     "ix": "ix_%(table_name)s_%(column_0_N_name)s",
 }
+
+
+class EventType(StrEnum):
+    ACCOUNT_OPENED = "AccountOpened"
+    MONEY_DEBITED = "MoneyDebited"
+    MONEY_CREDITED = "MoneyCredited"
 
 
 class Base(DeclarativeBase):
