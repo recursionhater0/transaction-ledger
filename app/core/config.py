@@ -21,7 +21,8 @@ class Settings(BaseSettings):
     postgres_port: int = 5432
 
     log_level: Literal["critical", "error", "warning", "info", "debug"] = "info"
-    # applications using this level must be prepared to retry transactions due to serialization failures
+    # applications using this level must be prepared to retry transactions
+    # due to serialization failures
     # https://www.postgresql.org/docs/current/transaction-iso.html#XACT-SERIALIZABLE
     transfer_max_retries: int = 10
 
