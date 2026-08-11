@@ -3,9 +3,11 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 
+from app.api.routes import accounts
 from app.api.routes import health
 from app.core.config import Settings
 from app.db.session import create_engine
+from app.db.session import create_session_factory
 
 
 def create_app(settings: Settings) -> FastAPI:
@@ -13,6 +15,7 @@ def create_app(settings: Settings) -> FastAPI:
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         engine = create_engine(settings)
         app.state.engine = engine
+        app.state.session_factory = create_session_factory(engine)
         try:
             yield
         finally:
@@ -24,4 +27,5 @@ def create_app(settings: Settings) -> FastAPI:
         lifespan=lifespan,
     )
     app.include_router(health.router)
+    app.include_router(accounts.router)
     return app
