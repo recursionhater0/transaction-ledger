@@ -28,3 +28,17 @@ async def test_concurrent_transfers_do_not_overdraw_account(
     assert created <= 10
     assert sender.json()["balance"] == 100 - 10 * created
     assert [record for record in caplog.records if record.name == "stamina"]
+
+
+async def test_concurrent_repeat_moves_money_once(
+    client: AsyncClient, accounts: AccountFactory
+) -> None:
+    sender_id, recipient_id = await accounts(100, 0)
+    payload = transfer_payload(sender_id, recipient_id, 30)
+
+    responses = await gather(*(client.post("/transfers", json=payload) for _ in range(10)))
+
+    sender = await client.get(f"/accounts/{sender_id}")
+    assert sorted(response.status_code for response in responses) == [200] * 9 + [201]
+    assert len({response.text for response in responses}) == 1
+    assert sender.json()["balance"] == 70
