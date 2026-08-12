@@ -11,7 +11,6 @@ from pydantic import BaseModel
 from pydantic import ConfigDict
 from pydantic import Field
 
-from accounts.api.dependencies import get_transfer_service
 from accounts.services.errors import AccountNotFoundError
 from accounts.services.errors import InsufficientFundsError
 from accounts.services.errors import SameAccountError
@@ -46,7 +45,7 @@ class TransferResponse(BaseModel):
 async def create_transfer(
     payload: CreateTransferRequest,
     response: Response,
-    transfers: Annotated[TransferService, Depends(get_transfer_service)],
+    transfers: Annotated[TransferService, Depends()],
 ) -> TransferResponse:
     try:
         result = await transfers.create(

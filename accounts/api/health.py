@@ -6,11 +6,8 @@ from fastapi import Depends
 from fastapi import status
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel
-from sqlalchemy import text
-from sqlalchemy.exc import SQLAlchemyError
-from sqlalchemy.ext.asyncio import AsyncEngine
 
-from accounts.api.dependencies import get_engine
+from accounts.services.health import HealthService
 
 router = APIRouter(tags=["health"])
 
@@ -30,13 +27,10 @@ class UnavailableResponse(BaseModel):
     response_model=HealthyResponse,
     responses={status.HTTP_503_SERVICE_UNAVAILABLE: {"model": UnavailableResponse}},
 )
-async def health(
-    engine: Annotated[AsyncEngine, Depends(get_engine)],
+async def read_health(
+    health: Annotated[HealthService, Depends()],
 ) -> HealthyResponse | JSONResponse:
-    try:
-        async with engine.connect() as connection:
-            await connection.execute(text("SELECT 1"))
-    except SQLAlchemyError:
+    if not await health.is_database_reachable():
         return JSONResponse(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
             content=UnavailableResponse().model_dump(),

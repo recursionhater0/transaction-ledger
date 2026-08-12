@@ -1,9 +1,7 @@
 from uuid import UUID
 from uuid import uuid7
 
-from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy.ext.asyncio import async_sessionmaker
-
+from accounts.database import SessionFactory
 from accounts.database import transaction
 from accounts.models.accounts import Account
 from accounts.models.events import EventType
@@ -12,7 +10,7 @@ from accounts.repositories import EventRepo
 
 
 class AccountService:
-    def __init__(self, session_factory: async_sessionmaker[AsyncSession]) -> None:
+    def __init__(self, session_factory: SessionFactory) -> None:
         self._session_factory = session_factory
 
     async def open(self, initial_balance: int) -> Account:

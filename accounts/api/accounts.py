@@ -9,7 +9,6 @@ from pydantic import BaseModel
 from pydantic import ConfigDict
 from pydantic import Field
 
-from accounts.api.dependencies import get_account_service
 from accounts.services.accounts import AccountService
 
 router = APIRouter(prefix="/accounts", tags=["accounts"])
@@ -30,7 +29,7 @@ class AccountResponse(BaseModel):
 @router.post("", status_code=status.HTTP_201_CREATED)
 async def open_account(
     payload: OpenAccountRequest,
-    accounts: Annotated[AccountService, Depends(get_account_service)],
+    accounts: Annotated[AccountService, Depends()],
 ) -> AccountResponse:
     return AccountResponse.model_validate(await accounts.open(payload.initial_balance))
 
@@ -38,7 +37,7 @@ async def open_account(
 @router.get("/{account_id}")
 async def read_account(
     account_id: UUID,
-    accounts: Annotated[AccountService, Depends(get_account_service)],
+    accounts: Annotated[AccountService, Depends()],
 ) -> AccountResponse:
     account = await accounts.get(account_id)
     if account is None:

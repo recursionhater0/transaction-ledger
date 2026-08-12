@@ -1,9 +1,12 @@
 from dataclasses import dataclass
+from typing import Annotated
 from uuid import UUID
 
-from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy.ext.asyncio import async_sessionmaker
+from fastapi import Depends
 
+from accounts.config import Settings
+from accounts.config import get_settings
+from accounts.database import SessionFactory
 from accounts.database import retry_on_conflict
 from accounts.database import transaction
 from accounts.models.events import EventType
@@ -23,8 +26,14 @@ class TransferResult:
     created: bool
 
 
+def _max_retries(settings: Annotated[Settings, Depends(get_settings)]) -> int:
+    return settings.transfer_max_retries
+
+
 class TransferService:
-    def __init__(self, session_factory: async_sessionmaker[AsyncSession], max_retries: int) -> None:
+    def __init__(
+        self, session_factory: SessionFactory, max_retries: Annotated[int, Depends(_max_retries)]
+    ) -> None:
         self._session_factory = session_factory
         self._max_retries = max_retries
 
