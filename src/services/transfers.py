@@ -40,13 +40,9 @@ def retry_on_conflict(max_retries: int) -> AsyncIterable[Attempt]:
     )
 
 
-def _max_retries(settings: Annotated[Settings, Depends(get_settings)]) -> int:
-    return settings.transfer_max_retries
-
-
 class TransferService:
-    def __init__(self, max_retries: Annotated[int, Depends(_max_retries)]) -> None:
-        self._max_retries = max_retries
+    def __init__(self, settings: Annotated[Settings, Depends(get_settings)]) -> None:
+        self._max_retries = settings.transfer_max_retries
 
     async def create(
         self, transfer_id: UUID, from_account_id: UUID, to_account_id: UUID, amount: int
