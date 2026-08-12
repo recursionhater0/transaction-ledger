@@ -49,7 +49,7 @@ def create_app(settings: Settings) -> FastAPI:
 
     # noinspection PyUnusedLocal
     @application.exception_handler(OperationalError)
-    async def report_database_error(request: Request, error: Exception) -> JSONResponse:
+    async def report_database_error(request: Request, error: OperationalError) -> JSONResponse:
         if is_serialization_conflict(error):
             return _error_response(TooManyRetriesError, {"Retry-After": "1"})
         return _error_response(DatabaseUnavailableError, {"Retry-After": "5"})
