@@ -4,11 +4,11 @@ from uuid import uuid7
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.ext.asyncio import async_sessionmaker
 
-from app.db.models import Account
-from app.db.models import EventType
-from app.db.repositories import AccountRepo
-from app.db.repositories import EventRepo
-from app.db.session import transaction
+from accounts.database import transaction
+from accounts.models.accounts import Account
+from accounts.models.events import EventType
+from accounts.repositories import AccountRepo
+from accounts.repositories import EventRepo
 
 
 class AccountService:

@@ -4,17 +4,17 @@ from uuid import UUID
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.ext.asyncio import async_sessionmaker
 
-from app.db.models import EventType
-from app.db.models import Transfer
-from app.db.repositories import AccountRepo
-from app.db.repositories import EventRepo
-from app.db.repositories import TransferRepo
-from app.db.retry import retry_on_conflict
-from app.db.session import transaction
-from app.services.errors import AccountNotFoundError
-from app.services.errors import InsufficientFundsError
-from app.services.errors import SameAccountError
-from app.services.errors import TransferConflictError
+from accounts.database import retry_on_conflict
+from accounts.database import transaction
+from accounts.models.events import EventType
+from accounts.models.transfers import Transfer
+from accounts.repositories import AccountRepo
+from accounts.repositories import EventRepo
+from accounts.repositories import TransferRepo
+from accounts.services.errors import AccountNotFoundError
+from accounts.services.errors import InsufficientFundsError
+from accounts.services.errors import SameAccountError
+from accounts.services.errors import TransferConflictError
 
 
 @dataclass(frozen=True)

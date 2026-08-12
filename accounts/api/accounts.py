@@ -9,8 +9,8 @@ from pydantic import BaseModel
 from pydantic import ConfigDict
 from pydantic import Field
 
-from app.api.dependencies import get_account_service
-from app.services.accounts import AccountService
+from accounts.api.dependencies import get_account_service
+from accounts.services.accounts import AccountService
 
 router = APIRouter(prefix="/accounts", tags=["accounts"])
 

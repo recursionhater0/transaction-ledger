@@ -11,12 +11,12 @@ from pydantic import BaseModel
 from pydantic import ConfigDict
 from pydantic import Field
 
-from app.api.dependencies import get_transfer_service
-from app.services.errors import AccountNotFoundError
-from app.services.errors import InsufficientFundsError
-from app.services.errors import SameAccountError
-from app.services.errors import TransferConflictError
-from app.services.transfers import TransferService
+from accounts.api.dependencies import get_transfer_service
+from accounts.services.errors import AccountNotFoundError
+from accounts.services.errors import InsufficientFundsError
+from accounts.services.errors import SameAccountError
+from accounts.services.errors import TransferConflictError
+from accounts.services.transfers import TransferService
 
 router = APIRouter(prefix="/transfers", tags=["transfers"])
 

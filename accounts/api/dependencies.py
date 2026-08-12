@@ -1,8 +1,8 @@
 from fastapi import Request
 from sqlalchemy.ext.asyncio import AsyncEngine
 
-from app.services.accounts import AccountService
-from app.services.transfers import TransferService
+from accounts.services.accounts import AccountService
+from accounts.services.transfers import TransferService
 
 
 def get_engine(request: Request) -> AsyncEngine:

@@ -3,12 +3,13 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 
-from app.api.routes import accounts
-from app.api.routes import health
-from app.api.routes import transfers
-from app.core.config import Settings
-from app.db.session import create_engine
-from app.db.session import create_session_factory
+from accounts.api import accounts
+from accounts.api import health
+from accounts.api import transfers
+from accounts.config import Settings
+from accounts.config import get_settings
+from accounts.database import create_engine
+from accounts.database import create_session_factory
 
 
 def create_app(settings: Settings) -> FastAPI:
@@ -32,3 +33,6 @@ def create_app(settings: Settings) -> FastAPI:
     app.include_router(accounts.router)
     app.include_router(transfers.router)
     return app
+
+
+app = create_app(get_settings())
