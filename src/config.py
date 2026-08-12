@@ -22,6 +22,7 @@ class Settings(BaseSettings):
     postgres_port: int = 5432
 
     log_level: Literal["critical", "error", "warning", "info", "debug"] = "info"
+    # the postgres docs require retrying serialization failures, the attempt count is our choice
     transfer_max_retries: int = 10
 
     @property
