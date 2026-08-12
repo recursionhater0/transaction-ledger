@@ -29,33 +29,33 @@ def _error_response(error: type[BaseError], headers: dict[str, str] | None = Non
 
 def create_app(settings: Settings) -> FastAPI:
     @asynccontextmanager
-    async def lifespan(app: FastAPI) -> AsyncIterator[None]:
+    async def lifespan(_: FastAPI) -> AsyncIterator[None]:
         set_engine(settings)
         try:
             yield
         finally:
             await dispose_engine()
 
-    app = FastAPI(
+    application = FastAPI(
         title="Transaction Ledger API",
         version=settings.app_version,
         lifespan=lifespan,
     )
 
-    @app.exception_handler(BaseError)
+    @application.exception_handler(BaseError)
     async def report_domain_error(request: Request, error: BaseError) -> JSONResponse:
         return _error_response(type(error))
 
-    @app.exception_handler(OperationalError)
+    @application.exception_handler(OperationalError)
     async def report_database_error(request: Request, error: Exception) -> JSONResponse:
         if is_serialization_conflict(error):
             return _error_response(TooManyRetriesError, {"Retry-After": "1"})
         return _error_response(DatabaseUnavailableError, {"Retry-After": "5"})
 
-    app.include_router(health.router)
-    app.include_router(accounts.router)
-    app.include_router(transfers.router)
-    return app
+    application.include_router(health.router)
+    application.include_router(accounts.router)
+    application.include_router(transfers.router)
+    return application
 
 
 app = create_app(get_settings())
