@@ -1,7 +1,19 @@
+from pydantic import BaseModel
+
+
 class BaseError(Exception):
     code: str
     message: str
     status: int
+
+
+class ErrorInfo(BaseModel):
+    code: str
+    message: str
+
+
+class ErrorResponse(BaseModel):
+    error: ErrorInfo
 
 
 class InsufficientFundsError(BaseError):

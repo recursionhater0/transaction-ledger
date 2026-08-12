@@ -17,16 +17,15 @@ from src.database import is_serialization_conflict
 from src.database import set_engine
 from src.services.errors import BaseError
 from src.services.errors import DatabaseUnavailableError
+from src.services.errors import ErrorInfo
+from src.services.errors import ErrorResponse
 from src.services.errors import TooManyRetriesError
 from src.services.errors import ValidationError
 
 
 def _error_response(error: type[BaseError], headers: dict[str, str] | None = None) -> JSONResponse:
-    return JSONResponse(
-        status_code=error.status,
-        content={"error": {"code": error.code, "message": error.message}},
-        headers=headers,
-    )
+    content = ErrorResponse(error=ErrorInfo(code=error.code, message=error.message))
+    return JSONResponse(status_code=error.status, content=content.model_dump(), headers=headers)
 
 
 def create_app(settings: Settings) -> FastAPI:

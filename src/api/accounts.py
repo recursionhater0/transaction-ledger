@@ -11,8 +11,13 @@ from pydantic import Field
 
 from src.models.events import EventType
 from src.services.accounts import AccountService
+from src.services.errors import ErrorResponse
 
-router = APIRouter(prefix="/accounts", tags=["accounts"])
+router = APIRouter(
+    prefix="/accounts",
+    tags=["accounts"],
+    responses={status.HTTP_422_UNPROCESSABLE_CONTENT: {"model": ErrorResponse}},
+)
 
 
 class InputModel(BaseModel):
@@ -46,7 +51,7 @@ class TransactionModel(BaseModel):
     created_at: datetime
 
 
-@router.get("/{account_id}")
+@router.get("/{account_id}", responses={status.HTTP_404_NOT_FOUND: {"model": ErrorResponse}})
 async def read_account(
     account_id: UUID,
     accounts: Annotated[AccountService, Depends()],
@@ -55,7 +60,10 @@ async def read_account(
     return OutputModel.model_validate(account)
 
 
-@router.get("/{account_id}/transactions")
+@router.get(
+    "/{account_id}/transactions",
+    responses={status.HTTP_404_NOT_FOUND: {"model": ErrorResponse}},
+)
 async def read_account_transactions(
     account_id: UUID,
     accounts: Annotated[AccountService, Depends()],

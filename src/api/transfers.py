@@ -10,9 +10,14 @@ from pydantic import BaseModel
 from pydantic import ConfigDict
 from pydantic import Field
 
+from src.services.errors import ErrorResponse
 from src.services.transfers import TransferService
 
-router = APIRouter(prefix="/transfers", tags=["transfers"])
+router = APIRouter(
+    prefix="/transfers",
+    tags=["transfers"],
+    responses={status.HTTP_422_UNPROCESSABLE_CONTENT: {"model": ErrorResponse}},
+)
 
 
 class InputModel(BaseModel):
@@ -35,7 +40,12 @@ class OutputModel(BaseModel):
 @router.post(
     "",
     status_code=status.HTTP_201_CREATED,
-    responses={status.HTTP_200_OK: {"model": OutputModel}},
+    responses={
+        status.HTTP_200_OK: {"model": OutputModel},
+        status.HTTP_404_NOT_FOUND: {"model": ErrorResponse},
+        status.HTTP_409_CONFLICT: {"model": ErrorResponse},
+        status.HTTP_503_SERVICE_UNAVAILABLE: {"model": ErrorResponse},
+    },
 )
 async def create_transfer(
     payload: InputModel,
