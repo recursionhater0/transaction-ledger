@@ -15,6 +15,7 @@ from src.config import get_settings
 from src.database import dispose_engine
 from src.database import is_serialization_conflict
 from src.database import set_engine
+from src.logging import configure_logging
 from src.services.errors import BaseError
 from src.services.errors import DatabaseUnavailableError
 from src.services.errors import ErrorInfo
@@ -29,6 +30,8 @@ def _error_response(error: type[BaseError], headers: dict[str, str] | None = Non
 
 
 def create_app(settings: Settings) -> FastAPI:
+    configure_logging(settings.log_level)
+
     @asynccontextmanager
     async def lifespan(_: FastAPI) -> AsyncIterator[None]:
         set_engine(settings)
