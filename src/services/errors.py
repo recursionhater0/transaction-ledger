@@ -38,3 +38,9 @@ class DatabaseUnavailableError(BaseError):
     code = "database_unavailable"
     message = "The database is not available, try again later"
     status = 503
+
+
+class ValidationError(BaseError):
+    code = "validation_error"
+    message = "Request does not match the expected format"
+    status = 422

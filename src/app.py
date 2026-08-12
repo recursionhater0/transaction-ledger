@@ -3,6 +3,7 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 from fastapi import Request
+from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from sqlalchemy.exc import OperationalError
 
@@ -17,6 +18,7 @@ from src.database import set_engine
 from src.services.errors import BaseError
 from src.services.errors import DatabaseUnavailableError
 from src.services.errors import TooManyRetriesError
+from src.services.errors import ValidationError
 
 
 def _error_response(error: type[BaseError], headers: dict[str, str] | None = None) -> JSONResponse:
@@ -53,6 +55,13 @@ def create_app(settings: Settings) -> FastAPI:
         if is_serialization_conflict(error):
             return _error_response(TooManyRetriesError, {"Retry-After": "1"})
         return _error_response(DatabaseUnavailableError, {"Retry-After": "5"})
+
+    # noinspection PyUnusedLocal
+    @application.exception_handler(RequestValidationError)
+    async def report_validation_error(
+        request: Request, error: RequestValidationError
+    ) -> JSONResponse:
+        return _error_response(ValidationError)
 
     application.include_router(health.router)
     application.include_router(accounts.router)
