@@ -26,11 +26,11 @@ class OutputModel(BaseModel):
 
 
 @router.post("", status_code=status.HTTP_201_CREATED)
-async def open_account(
+async def create_account(
     payload: InputModel,
     accounts: Annotated[AccountService, Depends()],
 ) -> OutputModel:
-    account = await accounts.open(payload.initial_balance)
+    account = await accounts.create(payload.initial_balance)
     return OutputModel.model_validate(account)
 
 

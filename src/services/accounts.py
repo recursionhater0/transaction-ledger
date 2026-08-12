@@ -10,7 +10,7 @@ from src.services.errors import AccountNotFoundError
 
 
 class AccountService:
-    async def open(self, initial_balance: int) -> Account:
+    async def create(self, initial_balance: int) -> Account:
         async with transaction() as session:
             accounts = AccountRepo(session)
             events = EventRepo(session)
