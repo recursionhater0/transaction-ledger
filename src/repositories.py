@@ -1,4 +1,5 @@
 from collections.abc import Collection
+from collections.abc import Sequence
 from uuid import UUID
 
 from sqlalchemy import select
@@ -36,6 +37,15 @@ class AccountRepo:
 class EventRepo:
     def __init__(self, session: AsyncSession) -> None:
         self._session = session
+
+    async def list_newest(self, account_id: UUID, limit: int) -> Sequence[Event]:
+        statement = (
+            select(Event)
+            .where(Event.account_id == account_id)
+            .order_by(Event.version.desc())
+            .limit(limit)
+        )
+        return (await self._session.scalars(statement)).all()
 
     def append(
         self,
