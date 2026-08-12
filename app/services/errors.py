@@ -26,3 +26,15 @@ class SameAccountError(BaseError):
     code = "same_account"
     message = "Transfer to the same account"
     status = 409
+
+
+class TooManyRetriesError(BaseError):
+    code = "too_many_retries"
+    message = "The transfer met too many conflicts, try again"
+    status = 503
+
+
+class DatabaseUnavailableError(BaseError):
+    code = "database_unavailable"
+    message = "The database is not available, try again later"
+    status = 503
