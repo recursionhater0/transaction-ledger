@@ -21,7 +21,7 @@ router = APIRouter(
 
 
 class AccountInputModel(BaseModel):
-    initial_balance: int = Field(default=0, ge=0, le=2 ** 63 - 1)
+    initial_balance: int = Field(default=0, ge=0, le=2**63 - 1)
 
 
 class AccountOutputModel(BaseModel):

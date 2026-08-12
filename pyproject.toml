@@ -26,6 +26,8 @@ dev = [
 
 [tool.uv]
 package = false
+# a release must age a week before uv resolves it, this narrows the window for supply chain attacks
+exclude-newer = "7 days"
 
 [tool.pytest.ini_options]
 asyncio_mode = "auto"
