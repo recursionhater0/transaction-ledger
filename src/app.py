@@ -12,11 +12,11 @@ from src.api import transfers
 from src.config import Settings
 from src.config import get_settings
 from src.database import dispose_engine
+from src.database import is_serialization_conflict
 from src.database import set_engine
 from src.services.errors import BaseError
 from src.services.errors import DatabaseUnavailableError
 from src.services.errors import TooManyRetriesError
-from src.services.transfers import is_serialization_conflict
 
 
 def _error_response(error: type[BaseError], headers: dict[str, str] | None = None) -> JSONResponse:

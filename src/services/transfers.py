@@ -4,13 +4,12 @@ from typing import Annotated
 from uuid import UUID
 
 from fastapi import Depends
-from psycopg import Error as PsycopgError
-from sqlalchemy.exc import DBAPIError
 from stamina import Attempt
 from stamina import retry_context
 
 from src.config import Settings
 from src.config import get_settings
+from src.database import is_serialization_conflict
 from src.database import transaction
 from src.models.events import EventType
 from src.models.transfers import Transfer
@@ -27,13 +26,6 @@ from src.services.errors import TransferConflictError
 class TransferResult:
     transfer: Transfer
     created: bool
-
-
-def is_serialization_conflict(error: Exception) -> bool:
-    if not isinstance(error, DBAPIError) or not isinstance(error.orig, PsycopgError):
-        return False
-    # 40001 is serialization_failure, 40P01 is deadlock_detected
-    return error.orig.sqlstate in {"40001", "40P01"}
 
 
 def retry_on_conflict(max_retries: int) -> AsyncIterable[Attempt]:

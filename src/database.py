@@ -1,7 +1,9 @@
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
+from psycopg import Error as PsycopgError
 from sqlalchemy import MetaData
+from sqlalchemy.exc import DBAPIError
 from sqlalchemy.ext.asyncio import AsyncEngine
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.ext.asyncio import async_sessionmaker
@@ -44,6 +46,13 @@ async def dispose_engine() -> None:
     if engine is not None:
         await engine.dispose()
         engine = None
+
+
+def is_serialization_conflict(error: Exception) -> bool:
+    if not isinstance(error, DBAPIError) or not isinstance(error.orig, PsycopgError):
+        return False
+    # 40001 is serialization_failure, 40P01 is deadlock_detected
+    return error.orig.sqlstate in {"40001", "40P01"}
 
 
 @asynccontextmanager
