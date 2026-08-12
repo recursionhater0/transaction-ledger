@@ -1,3 +1,4 @@
+from datetime import datetime
 from typing import Annotated
 from uuid import UUID
 
@@ -8,6 +9,7 @@ from pydantic import BaseModel
 from pydantic import ConfigDict
 from pydantic import Field
 
+from src.models.events import EventType
 from src.services.accounts import AccountService
 
 router = APIRouter(prefix="/accounts", tags=["accounts"])
@@ -34,6 +36,16 @@ async def create_account(
     return OutputModel.model_validate(account)
 
 
+class TransactionModel(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    version: int
+    event_type: EventType
+    amount: int
+    transfer_id: UUID | None
+    created_at: datetime
+
+
 @router.get("/{account_id}")
 async def read_account(
     account_id: UUID,
@@ -41,3 +53,12 @@ async def read_account(
 ) -> OutputModel:
     account = await accounts.get(account_id)
     return OutputModel.model_validate(account)
+
+
+@router.get("/{account_id}/transactions")
+async def read_account_transactions(
+    account_id: UUID,
+    accounts: Annotated[AccountService, Depends()],
+) -> list[TransactionModel]:
+    events = await accounts.list_events(account_id)
+    return [TransactionModel.model_validate(event) for event in events]
