@@ -13,11 +13,11 @@ from src.services.accounts import AccountService
 router = APIRouter(prefix="/accounts", tags=["accounts"])
 
 
-class OpenAccountRequest(BaseModel):
+class InputModel(BaseModel):
     initial_balance: int = Field(default=0, ge=0, le=2**63 - 1)
 
 
-class AccountResponse(BaseModel):
+class OutputModel(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
     id: UUID
@@ -27,15 +27,17 @@ class AccountResponse(BaseModel):
 
 @router.post("", status_code=status.HTTP_201_CREATED)
 async def open_account(
-    payload: OpenAccountRequest,
+    payload: InputModel,
     accounts: Annotated[AccountService, Depends()],
-) -> AccountResponse:
-    return AccountResponse.model_validate(await accounts.open(payload.initial_balance))
+) -> OutputModel:
+    account = await accounts.open(payload.initial_balance)
+    return OutputModel.model_validate(account)
 
 
 @router.get("/{account_id}")
 async def read_account(
     account_id: UUID,
     accounts: Annotated[AccountService, Depends()],
-) -> AccountResponse:
-    return AccountResponse.model_validate(await accounts.get(account_id))
+) -> OutputModel:
+    account = await accounts.get(account_id)
+    return OutputModel.model_validate(account)
