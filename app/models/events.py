@@ -11,7 +11,7 @@ from sqlalchemy import func
 from sqlalchemy.orm import Mapped
 from sqlalchemy.orm import mapped_column
 
-from app.models.base import Base
+from app.database import Base
 
 
 class EventType(StrEnum):
