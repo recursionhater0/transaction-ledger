@@ -26,3 +26,5 @@ def configure_logging(level: str) -> None:
     handler = logging.StreamHandler()
     handler.setFormatter(JsonFormatter())
     logging.basicConfig(level=level.upper(), handlers=[handler], force=True)
+    if level == "debug":
+        logging.getLogger("sqlalchemy.engine").setLevel(logging.INFO)
