@@ -4,20 +4,20 @@ from uuid import UUID
 
 from fastapi import Depends
 
-from accounts.config import Settings
-from accounts.config import get_settings
-from accounts.database import SessionFactory
-from accounts.database import retry_on_conflict
-from accounts.database import transaction
-from accounts.models.events import EventType
-from accounts.models.transfers import Transfer
-from accounts.repositories import AccountRepo
-from accounts.repositories import EventRepo
-from accounts.repositories import TransferRepo
-from accounts.services.errors import AccountNotFoundError
-from accounts.services.errors import InsufficientFundsError
-from accounts.services.errors import SameAccountError
-from accounts.services.errors import TransferConflictError
+from app.config import Settings
+from app.config import get_settings
+from app.database import SessionFactory
+from app.database import retry_on_conflict
+from app.database import transaction
+from app.models.events import EventType
+from app.models.transfers import Transfer
+from app.repositories import AccountRepo
+from app.repositories import EventRepo
+from app.repositories import TransferRepo
+from app.services.errors import AccountNotFoundError
+from app.services.errors import InsufficientFundsError
+from app.services.errors import SameAccountError
+from app.services.errors import TransferConflictError
 
 
 @dataclass(frozen=True)

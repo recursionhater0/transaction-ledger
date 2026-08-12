@@ -5,14 +5,14 @@ from fastapi import FastAPI
 from fastapi import Request
 from fastapi.responses import JSONResponse
 
-from accounts.api import accounts
-from accounts.api import health
-from accounts.api import transfers
-from accounts.config import Settings
-from accounts.config import get_settings
-from accounts.database import create_engine
-from accounts.database import create_session_factory
-from accounts.services.errors import BaseError
+from app.api import accounts
+from app.api import health
+from app.api import transfers
+from app.config import Settings
+from app.config import get_settings
+from app.database import create_engine
+from app.database import create_session_factory
+from app.services.errors import BaseError
 
 
 def create_app(settings: Settings) -> FastAPI:

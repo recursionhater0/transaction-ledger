@@ -15,4 +15,4 @@ test:
 lint:
 	uv run ruff check .
 	uv run ruff format --check .
-	uv run mypy accounts
+	uv run mypy app

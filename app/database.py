@@ -14,7 +14,7 @@ from sqlalchemy.ext.asyncio import create_async_engine
 from stamina import Attempt
 from stamina import retry_context
 
-from accounts.config import Settings
+from app.config import Settings
 
 
 def create_engine(settings: Settings) -> AsyncEngine:

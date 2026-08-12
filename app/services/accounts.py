@@ -1,13 +1,13 @@
 from uuid import UUID
 from uuid import uuid7
 
-from accounts.database import SessionFactory
-from accounts.database import transaction
-from accounts.models.accounts import Account
-from accounts.models.events import EventType
-from accounts.repositories import AccountRepo
-from accounts.repositories import EventRepo
-from accounts.services.errors import AccountNotFoundError
+from app.database import SessionFactory
+from app.database import transaction
+from app.models.accounts import Account
+from app.models.events import EventType
+from app.repositories import AccountRepo
+from app.repositories import EventRepo
+from app.services.errors import AccountNotFoundError
 
 
 class AccountService:

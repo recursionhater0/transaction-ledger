@@ -7,7 +7,7 @@ from fastapi import status
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel
 
-from accounts.services.health import HealthService
+from app.services.health import HealthService
 
 router = APIRouter(tags=["health"])
 

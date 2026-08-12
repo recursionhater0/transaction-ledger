@@ -10,7 +10,7 @@ from pydantic import BaseModel
 from pydantic import ConfigDict
 from pydantic import Field
 
-from accounts.services.transfers import TransferService
+from app.services.transfers import TransferService
 
 router = APIRouter(prefix="/transfers", tags=["transfers"])
 
