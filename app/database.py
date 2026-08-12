@@ -1,10 +1,7 @@
 from collections.abc import AsyncIterable
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
-from typing import Annotated
 
-from fastapi import Depends
-from fastapi import Request
 from psycopg import Error as PsycopgError
 from sqlalchemy.exc import DBAPIError
 from sqlalchemy.ext.asyncio import AsyncEngine
@@ -16,36 +13,32 @@ from stamina import retry_context
 
 from app.config import Settings
 
-
-def create_engine(settings: Settings) -> AsyncEngine:
-    return create_async_engine(settings.database_url, pool_pre_ping=True)
-
-
-def create_session_factory(engine: AsyncEngine) -> async_sessionmaker[AsyncSession]:
-    return async_sessionmaker(engine, expire_on_commit=False)
+engine: AsyncEngine | None = None
+SessionLocal: async_sessionmaker[AsyncSession] = async_sessionmaker(
+    autoflush=False, expire_on_commit=False
+)
 
 
-def _engine(request: Request) -> AsyncEngine:
-    engine: AsyncEngine = request.app.state.engine
-    return engine
+def set_engine(settings: Settings) -> None:
+    global engine
+    engine = create_async_engine(
+        settings.database_url,
+        echo=settings.log_level == "debug",
+        pool_pre_ping=True,
+    )
+    SessionLocal.configure(bind=engine)
 
 
-Engine = Annotated[AsyncEngine, Depends(_engine)]
-
-
-def _session_factory(request: Request) -> async_sessionmaker[AsyncSession]:
-    session_factory: async_sessionmaker[AsyncSession] = request.app.state.session_factory
-    return session_factory
-
-
-SessionFactory = Annotated[async_sessionmaker[AsyncSession], Depends(_session_factory)]
+async def dispose_engine() -> None:
+    global engine
+    if engine is not None:
+        await engine.dispose()
+        engine = None
 
 
 @asynccontextmanager
-async def transaction(
-    session_factory: async_sessionmaker[AsyncSession], *, serializable: bool = False
-) -> AsyncIterator[AsyncSession]:
-    async with session_factory() as session:
+async def transaction(*, serializable: bool = False) -> AsyncIterator[AsyncSession]:
+    async with SessionLocal() as session:
         if serializable:
             await session.connection(execution_options={"isolation_level": "SERIALIZABLE"})
         try:

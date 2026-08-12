@@ -10,21 +10,19 @@ from app.api import health
 from app.api import transfers
 from app.config import Settings
 from app.config import get_settings
-from app.database import create_engine
-from app.database import create_session_factory
+from app.database import dispose_engine
+from app.database import set_engine
 from app.services.errors import BaseError
 
 
 def create_app(settings: Settings) -> FastAPI:
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
-        engine = create_engine(settings)
-        app.state.engine = engine
-        app.state.session_factory = create_session_factory(engine)
+        set_engine(settings)
         try:
             yield
         finally:
-            await engine.dispose()
+            await dispose_engine()
 
     app = FastAPI(
         title="Transaction Ledger API",

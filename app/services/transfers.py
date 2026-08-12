@@ -6,7 +6,6 @@ from fastapi import Depends
 
 from app.config import Settings
 from app.config import get_settings
-from app.database import SessionFactory
 from app.database import retry_on_conflict
 from app.database import transaction
 from app.models.events import EventType
@@ -31,10 +30,7 @@ def _max_retries(settings: Annotated[Settings, Depends(get_settings)]) -> int:
 
 
 class TransferService:
-    def __init__(
-        self, session_factory: SessionFactory, max_retries: Annotated[int, Depends(_max_retries)]
-    ) -> None:
-        self._session_factory = session_factory
+    def __init__(self, max_retries: Annotated[int, Depends(_max_retries)]) -> None:
         self._max_retries = max_retries
 
     async def create(
@@ -50,7 +46,7 @@ class TransferService:
     async def _create_once(
         self, transfer_id: UUID, from_account_id: UUID, to_account_id: UUID, amount: int
     ) -> TransferResult:
-        async with transaction(self._session_factory, serializable=True) as session:
+        async with transaction(serializable=True) as session:
             accounts = await AccountRepo(session).lock([from_account_id, to_account_id])
             sender = accounts.get(from_account_id)
             recipient = accounts.get(to_account_id)
