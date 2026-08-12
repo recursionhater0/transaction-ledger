@@ -16,11 +16,6 @@ def transfer_payload(from_account_id: str, to_account_id: str, amount: int) -> d
     }
 
 
-async def read_account(client: AsyncClient, account_id: str) -> dict[str, Any]:
-    response = await client.get(f"/accounts/{account_id}")
-    return dict(response.json())
-
-
 async def test_create_transfer_returns_created_transfer(
     client: AsyncClient, accounts: AccountFactory
 ) -> None:
@@ -44,10 +39,10 @@ async def test_create_transfer_moves_money(client: AsyncClient, accounts: Accoun
 
     await client.post("/transfers", json=transfer_payload(sender_id, recipient_id, 30))
 
-    sender = await read_account(client, sender_id)
-    recipient = await read_account(client, recipient_id)
-    assert sender["balance"] == 70
-    assert recipient["balance"] == 30
+    sender = await client.get(f"/accounts/{sender_id}")
+    recipient = await client.get(f"/accounts/{recipient_id}")
+    assert sender.json()["balance"] == 70
+    assert recipient.json()["balance"] == 30
 
 
 async def test_create_transfer_bumps_account_versions(
@@ -57,10 +52,10 @@ async def test_create_transfer_bumps_account_versions(
 
     await client.post("/transfers", json=transfer_payload(sender_id, recipient_id, 30))
 
-    sender = await read_account(client, sender_id)
-    recipient = await read_account(client, recipient_id)
-    assert sender["version"] == 2
-    assert recipient["version"] == 2
+    sender = await client.get(f"/accounts/{sender_id}")
+    recipient = await client.get(f"/accounts/{recipient_id}")
+    assert sender.json()["version"] == 2
+    assert recipient.json()["version"] == 2
 
 
 async def test_repeat_transfer_returns_ok(client: AsyncClient, accounts: AccountFactory) -> None:
@@ -94,10 +89,10 @@ async def test_repeat_transfer_moves_money_once(
 
     await client.post("/transfers", json=payload)
 
-    sender = await read_account(client, sender_id)
-    recipient = await read_account(client, recipient_id)
-    assert sender["balance"] == 70
-    assert recipient["balance"] == 30
+    sender = await client.get(f"/accounts/{sender_id}")
+    recipient = await client.get(f"/accounts/{recipient_id}")
+    assert sender.json()["balance"] == 70
+    assert recipient.json()["balance"] == 30
 
 
 async def test_reused_transfer_id_with_other_amount_returns_conflict(
@@ -127,10 +122,10 @@ async def test_overdraft_moves_no_money(client: AsyncClient, accounts: AccountFa
 
     await client.post("/transfers", json=transfer_payload(sender_id, recipient_id, 50))
 
-    sender = await read_account(client, sender_id)
-    recipient = await read_account(client, recipient_id)
-    assert sender["balance"] == 10
-    assert recipient["balance"] == 0
+    sender = await client.get(f"/accounts/{sender_id}")
+    recipient = await client.get(f"/accounts/{recipient_id}")
+    assert sender.json()["balance"] == 10
+    assert recipient.json()["balance"] == 0
 
 
 async def test_same_account_transfer_returns_conflict(client: AsyncClient) -> None:
