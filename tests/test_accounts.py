@@ -32,3 +32,10 @@ async def test_transactions_returns_events_newest_first(
             "created_at": ANY,
         },
     ]
+
+
+async def test_invalid_body_returns_validation_error(client: AsyncClient) -> None:
+    response = await client.post("/accounts", json={"initial_balance": -1})
+
+    assert response.status_code == 422
+    assert response.json()["error"]["code"] == "validation_error"
