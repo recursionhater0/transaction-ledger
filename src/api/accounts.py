@@ -20,11 +20,11 @@ router = APIRouter(
 )
 
 
-class InputModel(BaseModel):
-    initial_balance: int = Field(default=0, ge=0, le=2**63 - 1)
+class AccountInputModel(BaseModel):
+    initial_balance: int = Field(default=0, ge=0, le=2 ** 63 - 1)
 
 
-class OutputModel(BaseModel):
+class AccountOutputModel(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
     id: UUID
@@ -34,14 +34,23 @@ class OutputModel(BaseModel):
 
 @router.post("", status_code=status.HTTP_201_CREATED)
 async def create_account(
-    payload: InputModel,
+    payload: AccountInputModel,
     accounts: Annotated[AccountService, Depends()],
-) -> OutputModel:
+) -> AccountOutputModel:
     account = await accounts.create(payload.initial_balance)
-    return OutputModel.model_validate(account)
+    return AccountOutputModel.model_validate(account)
 
 
-class TransactionModel(BaseModel):
+@router.get("/{account_id}", responses={status.HTTP_404_NOT_FOUND: {"model": ErrorResponse}})
+async def read_account(
+    account_id: UUID,
+    accounts: Annotated[AccountService, Depends()],
+) -> AccountOutputModel:
+    account = await accounts.get(account_id)
+    return AccountOutputModel.model_validate(account)
+
+
+class TransactionOutputModel(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
     version: int
@@ -51,15 +60,6 @@ class TransactionModel(BaseModel):
     created_at: datetime
 
 
-@router.get("/{account_id}", responses={status.HTTP_404_NOT_FOUND: {"model": ErrorResponse}})
-async def read_account(
-    account_id: UUID,
-    accounts: Annotated[AccountService, Depends()],
-) -> OutputModel:
-    account = await accounts.get(account_id)
-    return OutputModel.model_validate(account)
-
-
 @router.get(
     "/{account_id}/transactions",
     responses={status.HTTP_404_NOT_FOUND: {"model": ErrorResponse}},
@@ -67,6 +67,6 @@ async def read_account(
 async def read_account_transactions(
     account_id: UUID,
     accounts: Annotated[AccountService, Depends()],
-) -> list[TransactionModel]:
+) -> list[TransactionOutputModel]:
     events = await accounts.list_events(account_id)
-    return [TransactionModel.model_validate(event) for event in events]
+    return [TransactionOutputModel.model_validate(event) for event in events]
