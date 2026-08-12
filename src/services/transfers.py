@@ -1,10 +1,8 @@
-from collections.abc import AsyncIterable
 from dataclasses import dataclass
 from typing import Annotated
 from uuid import UUID
 
 from fastapi import Depends
-from stamina import Attempt
 from stamina import retry_context
 
 from src.config import Settings
@@ -19,6 +17,7 @@ from src.repositories import TransferRepo
 from src.services.errors import AccountNotFoundError
 from src.services.errors import InsufficientFundsError
 from src.services.errors import SameAccountError
+from src.services.errors import TooManyRetriesError
 from src.services.errors import TransferConflictError
 
 
@@ -26,18 +25,6 @@ from src.services.errors import TransferConflictError
 class TransferResult:
     transfer: Transfer
     created: bool
-
-
-def retry_on_conflict(max_retries: int) -> AsyncIterable[Attempt]:
-    return retry_context(
-        on=is_serialization_conflict,
-        attempts=max_retries,
-        # ten attempts wait about 0.5 s in total, the rest of the budget runs the transaction
-        timeout=2,
-        wait_initial=0.005,
-        wait_max=0.08,
-        wait_jitter=0.005,
-    )
 
 
 class TransferService:
@@ -49,53 +36,56 @@ class TransferService:
     ) -> TransferResult:
         if from_account_id == to_account_id:
             raise SameAccountError
-        async for attempt in retry_on_conflict(self._max_retries):
+        async for attempt in retry_context(
+            on=is_serialization_conflict,
+            attempts=self._max_retries,
+            # ten attempts wait about 0.5 s in total, the rest of the budget runs the transaction
+            timeout=2,
+            wait_initial=0.005,
+            wait_max=0.08,
+            wait_jitter=0.005,
+        ):
             with attempt:
-                return await self._create_once(transfer_id, from_account_id, to_account_id, amount)
-        raise AssertionError("unreachable")
-
-    async def _create_once(
-        self, transfer_id: UUID, from_account_id: UUID, to_account_id: UUID, amount: int
-    ) -> TransferResult:
-        async with transaction(serializable=True) as session:
-            accounts = await AccountRepo(session).lock([from_account_id, to_account_id])
-            sender = accounts.get(from_account_id)
-            recipient = accounts.get(to_account_id)
-            if sender is None or recipient is None:
-                raise AccountNotFoundError
-            transfers = TransferRepo(session)
-            transfer = await transfers.add_if_absent(
-                transfer_id, from_account_id, to_account_id, amount
-            )
-            if transfer is None:
-                stored = await transfers.get_stored(transfer_id)
-                if (
-                    stored.from_account_id != from_account_id
-                    or stored.to_account_id != to_account_id
-                    or stored.amount != amount
-                ):
-                    raise TransferConflictError
-                return TransferResult(stored, created=False)
-            if sender.balance < amount:
-                raise InsufficientFundsError
-            events = EventRepo(session)
-            sender.balance -= amount
-            sender.version += 1
-            events.append(
-                sender.id,
-                version=sender.version,
-                event_type=EventType.MONEY_DEBITED,
-                amount=-amount,
-                transfer_id=transfer_id,
-            )
-            recipient.balance += amount
-            recipient.version += 1
-            events.append(
-                recipient.id,
-                version=recipient.version,
-                event_type=EventType.MONEY_CREDITED,
-                amount=amount,
-                transfer_id=transfer_id,
-            )
-            await session.commit()
-            return TransferResult(transfer, created=True)
+                async with transaction(serializable=True) as session:
+                    accounts = await AccountRepo(session).lock([from_account_id, to_account_id])
+                    sender = accounts.get(from_account_id)
+                    recipient = accounts.get(to_account_id)
+                    if sender is None or recipient is None:
+                        raise AccountNotFoundError
+                    transfers = TransferRepo(session)
+                    transfer = await transfers.add_if_absent(
+                        transfer_id, from_account_id, to_account_id, amount
+                    )
+                    if transfer is None:
+                        stored = await transfers.get_stored(transfer_id)
+                        if (
+                            stored.from_account_id != from_account_id
+                            or stored.to_account_id != to_account_id
+                            or stored.amount != amount
+                        ):
+                            raise TransferConflictError
+                        return TransferResult(stored, created=False)
+                    if sender.balance < amount:
+                        raise InsufficientFundsError
+                    events = EventRepo(session)
+                    sender.balance -= amount
+                    sender.version += 1
+                    events.append(
+                        sender.id,
+                        version=sender.version,
+                        event_type=EventType.MONEY_DEBITED,
+                        amount=-amount,
+                        transfer_id=transfer_id,
+                    )
+                    recipient.balance += amount
+                    recipient.version += 1
+                    events.append(
+                        recipient.id,
+                        version=recipient.version,
+                        event_type=EventType.MONEY_CREDITED,
+                        amount=amount,
+                        transfer_id=transfer_id,
+                    )
+                    await session.commit()
+                    return TransferResult(transfer, created=True)
+        raise TooManyRetriesError
