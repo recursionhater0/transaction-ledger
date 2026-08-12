@@ -76,6 +76,6 @@ class TransferRepo:
         )
         return (await self._session.scalars(statement)).one_or_none()
 
-    async def get_stored(self, transfer_id: UUID) -> Transfer:
+    async def get(self, transfer_id: UUID) -> Transfer:
         statement = select(Transfer).where(Transfer.id == transfer_id)
         return (await self._session.scalars(statement)).one()

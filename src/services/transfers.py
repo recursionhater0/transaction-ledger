@@ -57,7 +57,7 @@ class TransferService:
                         transfer_id, from_account_id, to_account_id, amount
                     )
                     if transfer is None:
-                        stored = await transfers.get_stored(transfer_id)
+                        stored = await transfers.get(transfer_id)
                         if (
                             stored.from_account_id != from_account_id
                             or stored.to_account_id != to_account_id
