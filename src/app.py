@@ -42,10 +42,12 @@ def create_app(settings: Settings) -> FastAPI:
         lifespan=lifespan,
     )
 
+    # noinspection PyUnusedLocal
     @application.exception_handler(BaseError)
     async def report_domain_error(request: Request, error: BaseError) -> JSONResponse:
         return _error_response(type(error))
 
+    # noinspection PyUnusedLocal
     @application.exception_handler(OperationalError)
     async def report_database_error(request: Request, error: Exception) -> JSONResponse:
         if is_serialization_conflict(error):
