@@ -24,6 +24,8 @@ class Settings(BaseSettings):
     log_level: Literal["critical", "error", "warning", "info", "debug"] = "info"
     # the postgres docs require retrying serialization failures, the attempt count is our choice
     transfer_max_retries: int = 10
+    database_pool_size: int = 15
+    database_pool_max_overflow: int = 35
 
     @property
     def database_url(self) -> URL:

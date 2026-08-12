@@ -37,6 +37,8 @@ def set_engine(settings: Settings) -> None:
         settings.database_url,
         echo=settings.log_level == "debug",
         pool_pre_ping=True,
+        pool_size=settings.database_pool_size,
+        max_overflow=settings.database_pool_max_overflow,
     )
     SessionLocal.configure(bind=engine)
 
