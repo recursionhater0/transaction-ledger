@@ -82,14 +82,14 @@ class TransferService:
         to_account_id: UUID,
         amount: int,
     ) -> TransferResult:
-        stored = await TransferRepo(session).get(transfer_id)
+        transfer = await TransferRepo(session).get(transfer_id)
         if (
-            stored.from_account_id != from_account_id
-            or stored.to_account_id != to_account_id
-            or stored.amount != amount
+            transfer.from_account_id != from_account_id
+            or transfer.to_account_id != to_account_id
+            or transfer.amount != amount
         ):
             raise TransferConflictError
-        return TransferResult(stored, created=False)
+        return TransferResult(transfer, created=False)
 
     def _move_money(
         self,

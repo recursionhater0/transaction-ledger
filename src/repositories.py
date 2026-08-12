@@ -45,6 +45,7 @@ class EventRepo:
         amount: int,
         transfer_id: UUID | None = None,
     ) -> None:
+        """Append only table"""
         self._session.add(
             Event(
                 account_id=account_id,
