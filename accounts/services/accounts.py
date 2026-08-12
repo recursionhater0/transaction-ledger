@@ -7,6 +7,7 @@ from accounts.models.accounts import Account
 from accounts.models.events import EventType
 from accounts.repositories import AccountRepo
 from accounts.repositories import EventRepo
+from accounts.services.errors import AccountNotFoundError
 
 
 class AccountService:
@@ -27,6 +28,9 @@ class AccountService:
             await session.commit()
             return account
 
-    async def get(self, account_id: UUID) -> Account | None:
+    async def get(self, account_id: UUID) -> Account:
         async with transaction(self._session_factory) as session:
-            return await AccountRepo(session).get(account_id)
+            account = await AccountRepo(session).get(account_id)
+            if account is None:
+                raise AccountNotFoundError
+            return account

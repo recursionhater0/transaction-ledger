@@ -3,7 +3,6 @@ from uuid import UUID
 
 from fastapi import APIRouter
 from fastapi import Depends
-from fastapi import HTTPException
 from fastapi import status
 from pydantic import BaseModel
 from pydantic import ConfigDict
@@ -39,7 +38,4 @@ async def read_account(
     account_id: UUID,
     accounts: Annotated[AccountService, Depends()],
 ) -> AccountResponse:
-    account = await accounts.get(account_id)
-    if account is None:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Account not found")
-    return AccountResponse.model_validate(account)
+    return AccountResponse.model_validate(await accounts.get(account_id))
