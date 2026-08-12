@@ -8,7 +8,7 @@ from sqlalchemy.ext.asyncio import async_sessionmaker
 from sqlalchemy.ext.asyncio import create_async_engine
 from sqlalchemy.orm import DeclarativeBase
 
-from app.config import Settings
+from src.config import Settings
 
 NAMING_CONVENTION = {
     "pk": "pk_%(table_name)s",

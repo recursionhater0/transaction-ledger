@@ -9,18 +9,18 @@ from sqlalchemy.exc import DBAPIError
 from stamina import Attempt
 from stamina import retry_context
 
-from app.config import Settings
-from app.config import get_settings
-from app.database import transaction
-from app.models.events import EventType
-from app.models.transfers import Transfer
-from app.repositories import AccountRepo
-from app.repositories import EventRepo
-from app.repositories import TransferRepo
-from app.services.errors import AccountNotFoundError
-from app.services.errors import InsufficientFundsError
-from app.services.errors import SameAccountError
-from app.services.errors import TransferConflictError
+from src.config import Settings
+from src.config import get_settings
+from src.database import transaction
+from src.models.events import EventType
+from src.models.transfers import Transfer
+from src.repositories import AccountRepo
+from src.repositories import EventRepo
+from src.repositories import TransferRepo
+from src.services.errors import AccountNotFoundError
+from src.services.errors import InsufficientFundsError
+from src.services.errors import SameAccountError
+from src.services.errors import TransferConflictError
 
 
 @dataclass(frozen=True)

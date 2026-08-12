@@ -5,10 +5,10 @@ from sqlalchemy import select
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.models.accounts import Account
-from app.models.events import Event
-from app.models.events import EventType
-from app.models.transfers import Transfer
+from src.models.accounts import Account
+from src.models.events import Event
+from src.models.events import EventType
+from src.models.transfers import Transfer
 
 
 class AccountRepo:

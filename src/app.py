@@ -6,17 +6,17 @@ from fastapi import Request
 from fastapi.responses import JSONResponse
 from sqlalchemy.exc import OperationalError
 
-from app.api import accounts
-from app.api import health
-from app.api import transfers
-from app.config import Settings
-from app.config import get_settings
-from app.database import dispose_engine
-from app.database import set_engine
-from app.services.errors import BaseError
-from app.services.errors import DatabaseUnavailableError
-from app.services.errors import TooManyRetriesError
-from app.services.transfers import is_serialization_conflict
+from src.api import accounts
+from src.api import health
+from src.api import transfers
+from src.config import Settings
+from src.config import get_settings
+from src.database import dispose_engine
+from src.database import set_engine
+from src.services.errors import BaseError
+from src.services.errors import DatabaseUnavailableError
+from src.services.errors import TooManyRetriesError
+from src.services.transfers import is_serialization_conflict
 
 
 def _error_response(error: type[BaseError], headers: dict[str, str] | None = None) -> JSONResponse:
