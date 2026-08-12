@@ -15,14 +15,14 @@ from src.services.transfers import TransferService
 router = APIRouter(prefix="/transfers", tags=["transfers"])
 
 
-class CreateTransferRequest(BaseModel):
+class InputModel(BaseModel):
     transfer_id: UUID
     from_account_id: UUID
     to_account_id: UUID
     amount: int = Field(gt=0, le=2**63 - 1)
 
 
-class TransferResponse(BaseModel):
+class OutputModel(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
     id: UUID
@@ -35,13 +35,13 @@ class TransferResponse(BaseModel):
 @router.post(
     "",
     status_code=status.HTTP_201_CREATED,
-    responses={status.HTTP_200_OK: {"model": TransferResponse}},
+    responses={status.HTTP_200_OK: {"model": OutputModel}},
 )
 async def create_transfer(
-    payload: CreateTransferRequest,
+    payload: InputModel,
     response: Response,
     transfers: Annotated[TransferService, Depends()],
-) -> TransferResponse:
+) -> OutputModel:
     result = await transfers.create(
         payload.transfer_id,
         payload.from_account_id,
@@ -50,4 +50,4 @@ async def create_transfer(
     )
     if not result.created:
         response.status_code = status.HTTP_200_OK
-    return TransferResponse.model_validate(result.transfer)
+    return OutputModel.model_validate(result.transfer)
