@@ -9,7 +9,7 @@ from stamina import retry_context
 from src.config import Settings
 from src.config import get_settings
 from src.database import is_serialization_conflict
-from src.database import transaction
+from src.database import open_session
 from src.models.accounts import Account
 from src.models.events import EventType
 from src.models.transfers import Transfer
@@ -48,7 +48,7 @@ class TransferService:
             wait_jitter=0.005,
         ):
             with attempt:
-                async with transaction(serializable=True) as session:
+                async with open_session(serializable=True) as session:
                     sender, recipient = await self._lock_accounts(
                         session, from_account_id, to_account_id
                     )

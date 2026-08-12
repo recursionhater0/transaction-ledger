@@ -12,8 +12,8 @@ from src.app import create_app
 from src.config import Settings
 from src.config import get_settings
 from src.database import dispose_engine
+from src.database import open_session
 from src.database import set_engine
-from src.database import transaction
 from src.models import Base
 
 type AccountFactory = Callable[[int, int], Awaitable[tuple[str, str]]]
@@ -53,7 +53,7 @@ async def client(settings: Settings, database: None) -> AsyncIterator[AsyncClien
 
 @pytest.fixture(autouse=True)
 async def clean_tables(database: None) -> None:
-    async with transaction() as session:
+    async with open_session() as session:
         await session.execute(text("TRUNCATE TABLE events, transfers, accounts CASCADE"))
         await session.commit()
 

@@ -56,7 +56,7 @@ def is_serialization_conflict(error: Exception) -> bool:
 
 
 @asynccontextmanager
-async def transaction(*, serializable: bool = False) -> AsyncIterator[AsyncSession]:
+async def open_session(*, serializable: bool = False) -> AsyncIterator[AsyncSession]:
     if engine is None:
         raise RuntimeError("Engine is not set, call set_engine() first")
     async with SessionLocal() as session:
